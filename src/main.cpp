@@ -707,7 +707,7 @@ public:
             }
             else
             {
-                label(panel_text, 104, 107, bn::format<28>("BEAT {} TO UNLOCK",
+                label(panel_text, 104, clothing ? 107 : 113, bn::format<28>("BEAT {} TO UNLOCK",
                       rivals[clothing ? item : item - 1].short_name), muted_text, Align::LEFT);
             }
         }
@@ -2105,6 +2105,17 @@ private:
         return int(bn::keypad::right_pressed()) - int(bn::keypad::left_pressed());
     }
 
+    static int menu_shoulders()
+    {
+        return int(bn::keypad::r_pressed()) - int(bn::keypad::l_pressed());
+    }
+
+    static int menu_page_change()
+    {
+        int horizontal = menu_horizontal();
+        return horizontal ? horizontal : menu_shoulders();
+    }
+
     static int menu_vertical()
     {
         return int(bn::keypad::down_pressed()) - int(bn::keypad::up_pressed());
@@ -2216,7 +2227,7 @@ private:
 
         bool confirm = bn::keypad::a_pressed();
         int horizontal = menu_horizontal();
-        int shoulder = int(bn::keypad::r_pressed()) - int(bn::keypad::l_pressed());
+        int shoulder = menu_shoulders();
         if(bn::keypad::start_pressed() || bn::keypad::b_pressed() || (confirm && menu_focus == 0))
         {
             screen = Screen::match;
@@ -2293,7 +2304,7 @@ private:
         {
             lobby();
         }
-        else if(int change = menu_horizontal())
+        else if(int change = menu_page_change())
         {
             roster_index = (roster_index + change + rival_count) % rival_count;
             view.show_roster(career, roster_index);
@@ -2358,12 +2369,7 @@ private:
             lobby();
             return;
         }
-        int page_change = menu_horizontal();
-        if(! page_change)
-        {
-            page_change = int(bn::keypad::r_pressed()) - int(bn::keypad::l_pressed());
-        }
-        if(page_change)
+        if(int page_change = menu_page_change())
         {
             record_page = RecordPage((int(record_page) + page_change + 3) % 3);
         }
